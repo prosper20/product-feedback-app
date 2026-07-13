@@ -8,6 +8,7 @@ How to deploy the Japahub Feedback portal (Next.js 14 App Router + Drizzle ORM +
 - [Option B — Any Node host / Docker](#option-b--any-node-host--docker)
 - [Database: create the schema in production](#database-create-the-schema-in-production)
 - [Clerk: production setup](#clerk-production-setup)
+- [Make an account an admin](#make-an-account-an-admin)
 - [Post-deploy smoke test](#post-deploy-smoke-test)
 - [Notes & gotchas](#notes--gotchas)
 
@@ -138,6 +139,43 @@ pnpm db:push          # drizzle-kit push:pg — interactive confirm
 5. `next.config.mjs` already whitelists `img.clerk.com` for user avatars (`images.remotePatterns`) — no change needed.
 
 > Test (`pk_test_…`) keys work on `localhost` and `*.vercel.app` but are **not** for production traffic. Switch to `pk_live_…`/`sk_live_…` before going live.
+
+---
+
+## Make an account an admin
+
+Admins can change feedback **statuses** (Suggestion / Planned / In-Progress / Live), see the **Admin** link + `/admin` dashboard, and edit/delete **any** feedback. Everyone else can only edit/delete their own feedback and can't change status.
+
+The app decides who is an admin from the Clerk session claim `sessionClaims.metadata.role === 'admin'` (see `src/lib/auth.ts`), which is fed from the user's Clerk **public metadata**. Setting it up is two one-time dashboard steps:
+
+### 1. Expose public metadata in the session token (once per Clerk instance)
+By default the session token does **not** include public metadata, so the role check would always fail. Add it once:
+
+1. Clerk Dashboard → **Configure → Sessions → Customize session token** (Edit).
+2. Add this claim and save:
+   ```json
+   {
+     "metadata": "{{user.public_metadata}}"
+   }
+   ```
+
+Do this for **each** instance you use (Development and Production are separate).
+
+### 2. Flag a specific user as admin
+1. Clerk Dashboard → **Users** → open the user you want to promote.
+2. **Metadata → Public metadata → Edit**, set:
+   ```json
+   {
+     "role": "admin"
+   }
+   ```
+   Save. (Use **public** metadata — not private/unsafe — because the app reads it from the session token.)
+3. Have that user **sign out and back in** (or wait for the session to refresh) so the new claim is in their token.
+
+### Verify
+Signed in as that user: the **Admin** link appears in the header, `/admin` loads the full feedback list with per-row status dropdowns, and the Edit Feedback form shows the **Update Status** field. To revoke, remove the `role` key from the user's public metadata.
+
+> Tip: to grant admin programmatically instead of via the dashboard, use the Clerk Backend API / SDK: `clerkClient.users.updateUserMetadata(userId, { publicMetadata: { role: 'admin' } })`.
 
 ---
 

@@ -12,7 +12,7 @@ type Props = {
 
 export default function HeaderLogoPanel({ isMenuOpen, toggleMenu }: Props) {
   return (
-    <section className="relative h-[72px] overflow-hidden border-b border-@blue-300 bg-white shadow-blue md:h-full md:rounded-dlg md:border-b-0 lg:h-[150px]">
+    <section className="relative h-[72px] border-b border-@blue-300 bg-white shadow-blue md:h-full md:rounded-dlg md:border-b-0 lg:h-[150px]">
       <div className="relative flex h-full w-full items-center px-6 md:grid md:items-end md:p-6">
         <SignedIn>
           <div className="mr-4 grid place-items-center md:justify-start md:self-start lg:mb-2">
@@ -25,9 +25,9 @@ export default function HeaderLogoPanel({ isMenuOpen, toggleMenu }: Props) {
             />
           </div>
         </SignedIn>
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <Link href={routes.home} className="inline-block">
-            <JapahubLogo className="h-[26px] w-auto md:h-[33px]" />
+            <JapahubLogo className="h-[26px] w-auto shrink-0 md:h-[33px]" />
           </Link>
           <p className="text-xs font-medium text-@gray md:text-[15px]">
             Feedback &amp; Suggestions
