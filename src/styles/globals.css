@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  @apply subpixel-antialiased;
+}
+
+body {
+  @apply scroll-smooth bg-@blue-100 text-@gray;
+}
+
+p {
+  @apply text-xs lg:text-base;
+}
+
+@layer components {
+  .c-container {
+    @apply mx-auto max-w-[1180px];
+  }
+
+  .h1 {
+    @apply text-[24px];
+  }
+
+  .h2 {
+    @apply text-[20px];
+  }
+
+  .h3 {
+    @apply text-xs;
+  }
+
+  .h4 {
+    @apply text-sm;
+  }
+
+  .h1,
+  .h2,
+  .h3,
+  .h4 {
+    @apply font-bold text-@blue-800;
+  }
+
+  .btn {
+    @apply h-[44px] rounded-dlg bg-@purple-500 px-4 text-sm font-bold text-@blue-200 transition-colors hover:bg-@purple-400 disabled:pointer-events-none disabled:opacity-50 md:px-6 md:text-[14px];
+
+    &.btn-blue {
+      @apply bg-@blue-500 hover:bg-@blue-400;
+    }
+
+    &.btn-darkBlue {
+      @apply bg-@blue-900 hover:bg-@blue-700;
+    }
+
+    &.btn-red {
+      @apply bg-@red-500 hover:bg-@red-400;
+    }
+  }
+}
