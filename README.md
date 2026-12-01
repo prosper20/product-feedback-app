@@ -2,6 +2,30 @@
 
 The feedback portal for [Japahub](https://japahub.com) — where the Japahub community shares ideas, reports bugs, upvotes suggestions, and follows what the team is building on the roadmap.
 
+**Live:** <https://product-feedback-app-sigma.vercel.app>
+
+## Features
+
+- **Feedback board**: browse suggestions, filter by category and sort by upvotes or comments
+- **Upvotes and threaded comments** with replies (signed-in users)
+- **Create and edit feedback** behind Clerk authentication (protected by middleware)
+- **Public roadmap** grouped by status: Planned, In-Progress, Live
+- **Admin page** to move feedback between statuses; admin access comes from the Clerk session claim `metadata.role`
+- Server actions plus a small data-access layer (`src/data-access`) over Drizzle ORM and Postgres
+- Responsive layout for mobile, tablet and desktop
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U[Browser] --> MW[Clerk middleware]
+  MW --> RSC[Next.js App Router<br/>server components + server actions]
+  RSC --> DA[data-access layer]
+  DA --> ORM[Drizzle ORM]
+  ORM --> PG[(Postgres<br/>Neon / Vercel Postgres)]
+  RSC --> CL[Clerk<br/>auth + roles]
+```
+
 ### Tech Stack
 - [Next.js](https://nextjs.org/)
 - [Tailwind CSS](https://tailwindcss.com/)
@@ -72,3 +96,6 @@ pnpm db:studio   # open Drizzle Studio
 - **pnpm build scripts** — build-script approvals for optional dependencies are recorded in `pnpm-workspace.yaml` so `pnpm install` and `pnpm <script>` run without prompting. Run `pnpm approve-builds` if you later need one of them built.
 - **Windows line endings** — Prettier is configured with `endOfLine: 'auto'` so `pnpm lint` / `pnpm build` pass regardless of CRLF vs LF checkouts.
 
+## Author
+
+Built by [Bobson Prosper Paebi](https://github.com/prosper20) for [Japahub](https://japahub.com) · [Portfolio](https://bubstack-dev.vercel.app)
